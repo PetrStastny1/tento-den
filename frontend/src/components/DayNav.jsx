@@ -1,11 +1,12 @@
 import { CalendarDays, ChevronLeft, ChevronRight, Sparkles } from 'lucide-react'
 import { useNavigate } from 'react-router'
-import { formatDayTitle, fromDateInputValue, shiftDay, toDateInputValue, todayInPrague } from '../lib/dates.js'
+import { formatDayTitle, fromDateInputValue, shiftDay, toDateInputValue } from '../lib/dates.js'
+import { dayPath } from '../lib/useToday.js'
 
-export function DayNav({ date }) {
+export function DayNav({ date, today }) {
   const navigate = useNavigate()
-  const isToday = date === todayInPrague()
-  const go = (monthDay) => navigate(`/den/${monthDay}`)
+  const isToday = date === today.monthDay
+  const go = (monthDay) => navigate(dayPath(monthDay, today))
 
   return (
     <nav aria-label="Listování dny" className="mt-6 flex flex-wrap items-center gap-3">
@@ -37,7 +38,7 @@ export function DayNav({ date }) {
           onClick={() => navigate('/')}
           className="inline-flex min-h-11 items-center gap-1.5 rounded-full bg-ink px-4 font-rounded text-[15px] font-semibold text-paper shadow-lg motion-safe:transition-transform active:scale-95"
         >
-          <Sparkles className="size-4" aria-hidden="true" /> Dnes
+          <Sparkles className="size-4" aria-hidden="true" /> Dnes, {formatDayTitle(today.monthDay)}
         </button>
       )}
     </nav>

@@ -9,18 +9,20 @@ import { DayHeader } from '../components/DayHeader.jsx'
 import { EmptyState, ErrorState, LoadingState } from '../components/States.jsx'
 import { TopBar } from '../components/TopBar.jsx'
 import { fetchDay } from '../data/days.js'
-import { formatDayTitle, isMonthDay, shiftDay, todayInPrague, yearInPrague } from '../lib/dates.js'
+import { formatDayTitle, isMonthDay, shiftDay } from '../lib/dates.js'
 import { applyDayHue } from '../lib/theme.js'
 import { useSwipe } from '../lib/useSwipe.js'
+import { dayPath, useToday } from '../lib/useToday.js'
 
 export function DayScreen({ favorites, nameDayCountry }) {
   const params = useParams()
-  const date = params.date ?? todayInPrague()
+  const today = useToday()
+  const date = params.date ?? today.monthDay
   if (!isMonthDay(date)) return <Navigate to="/" replace />
-  return <Day key={date} date={date} favorites={favorites} nameDayCountry={nameDayCountry} />
+  return <Day key={date} date={date} today={today} favorites={favorites} nameDayCountry={nameDayCountry} />
 }
 
-function Day({ date, favorites, nameDayCountry }) {
+function Day({ date, today, favorites, nameDayCountry }) {
   const [country, setCountry] = nameDayCountry
   const navigate = useNavigate()
   const location = useLocation()
@@ -28,25 +30,26 @@ function Day({ date, favorites, nameDayCountry }) {
   const [state, setState] = useState({ status: 'loading' })
   const [attempt, setAttempt] = useState(0)
   const swipe = useSwipe({
-    onLeft: () => navigate(`/den/${shiftDay(date, 1)}`),
-    onRight: () => navigate(`/den/${shiftDay(date, -1)}`),
+    onLeft: () => navigate(dayPath(shiftDay(date, 1), today)),
+    onRight: () => navigate(dayPath(shiftDay(date, -1), today)),
   })
   const title = formatDayTitle(date)
   const [number, word] = title.split(' ')
-  const isToday = date === todayInPrague()
+  const isToday = date === today.monthDay
+  const year = isToday ? today.year : undefined
 
   useEffect(() => applyDayHue(date), [date])
 
   useEffect(() => {
     const controller = new AbortController()
     // only "today" has a known year, so only then movable holidays (Easter) can be shown
-    fetchDay(date, { signal: controller.signal, year: isToday ? yearInPrague() : undefined })
+    fetchDay(date, { signal: controller.signal, year })
       .then((data) => setState({ status: 'ready', nameDays: data.nameDays, holidays: data.holidays, cards: data.cards }))
       .catch((error) => {
         if (error?.name !== 'AbortError') setState({ status: 'error', message: error.message })
       })
     return () => controller.abort()
-  }, [date, attempt, isToday])
+  }, [date, attempt, year])
 
   useEffect(() => {
     if (state.status === 'ready' && location.hash) {
@@ -69,11 +72,11 @@ function Day({ date, favorites, nameDayCountry }) {
             ref={titleRef}
             number={number}
             word={word}
-            kicker={isToday ? 'Dnes · Tento den' : 'Tento den'}
+            kicker={isToday ? 'Dnes · Tento den' : `Tento den · dnes je ${formatDayTitle(today.monthDay)}`}
             tagline="Deset výjimečných událostí, které stojí za to znát – z Česka i ze světa."
             nameDays={<NameDays nameDays={state.status === 'ready' ? state.nameDays : null} country={country} onCountry={setCountry} />}
           />
-          <DayNav date={date} />
+          <DayNav date={date} today={today} />
         </div>
         <main className="mt-8 space-y-5 lg:mt-16">
           {state.status === 'loading' && <LoadingState />}

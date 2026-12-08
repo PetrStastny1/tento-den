@@ -648,3 +648,18 @@ obecného článku, ne události. Vyřazení tenhle příklad jen schovalo, př�
   Padá i Trabant, VW Brouk, Ford Mustang a první sériový Ford T (milník pásové výroby drží
   7. 10. 1913 „Henry Ford zavedl výrobní linku“). Přívlastek „vyrobený“ nestačí (vítězství
   v závodě na motocyklu Slavia není výrobní zpráva).
+
+## Oprava – starý datum po návratu do aplikace (2026-12-08)
+
+- **„Dnes“ má adresu `/`, vybraný den `/den/MM-DD`.** Když listování šipkami nebo výběr data
+  skončí na dnešku, aplikace jde na `/`, ne na `/den/<dnešek>`. Obnovená karta nebo start aplikace
+  na ploše pak sleduje hodiny místo zamrzlého data.
+- **Dnešek se přepočítá při návratu** (`visibilitychange`, `pageshow` včetně bfcache, `focus`)
+  a časovačem o pražské půlnoci. Časovač čeká nejvýš hodinu, protože prohlížeč časovače na pozadí
+  brzdí a v den přechodu na letní čas by výpočet do půlnoci vyšel o hodinu jinak.
+- **Adresa `/den/MM-DD` se nepřesměrovává.** Je to i sdílený nebo uložený odkaz a obnovenou kartu
+  od otevřeného odkazu spolehlivě nerozlišíme. Místo toho jiný než dnešní den ukazuje
+  „Tento den · dnes je 8. prosince“ a tlačítko „Dnes, 8. prosince“.
+- **Playwright** (nová vývojová závislost) kvůli e2e testům se simulovaným časem (`page.clock`):
+  půlnoc, návrat do karty a obnovení z bfcache jde ověřit jen ve skutečném prohlížeči.
+  Testy běží nad statickými daty, bez backendu. Spouští je nový workflow `CI` na pull requestech.

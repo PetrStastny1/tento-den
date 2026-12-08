@@ -54,3 +54,15 @@ function allMonthDays() {
     Array.from({ length: count }, (_, day) =>
       `${String(month + 1).padStart(2, '0')}-${String(day + 1).padStart(2, '0')}`))
 }
+
+// Prague midnight falls outside the 02:00–03:00 daylight-saving switch, so the time of day in Prague
+// gives the distance to it; on the switch day itself it can be an hour off, which the caller absorbs
+// by never waiting longer than an hour.
+export function msUntilMidnightInPrague(now = new Date()) {
+  const parts = new Intl.DateTimeFormat('en-GB', {
+    timeZone: 'Europe/Prague', hour: '2-digit', minute: '2-digit', second: '2-digit', hourCycle: 'h23',
+  }).formatToParts(now)
+  const get = (type) => Number(parts.find((part) => part.type === type).value)
+  const elapsed = ((get('hour') * 60 + get('minute')) * 60 + get('second')) * 1000 + now.getMilliseconds()
+  return 24 * 60 * 60 * 1000 - elapsed
+}
