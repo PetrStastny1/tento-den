@@ -16,6 +16,6 @@ export default defineConfig({
     command: `npx vite --host 127.0.0.1 --port ${port} --strictPort`,
     env: { VITE_DATA_MODE: 'static' },
     url,
-    reuseExistingServer: false,
+    reuseExistingServer: !process.env.CI,
   },
 })

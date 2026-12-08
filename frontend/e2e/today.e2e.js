@@ -13,9 +13,12 @@ test('dnešek o půlnoci přejde na nový den a adresa zůstane /', async ({ pag
   await page.goto('/')
   await expect(heading(page)).toHaveText('8. prosince')
 
+  const nextDay = page.waitForResponse((response) => response.url().endsWith('/data/12-09.json'))
   await page.clock.runFor(15_000)
 
   await expect(heading(page)).toHaveText('9. prosince')
+  expect((await nextDay).ok()).toBe(true)
+  await expect(page.getByRole('article').first()).toBeVisible()
   expect(path(page)).toBe('/')
 })
 
@@ -67,9 +70,23 @@ test('obnovená adresa /den/MM-DD ukáže vybraný den a zřetelně odkáže na 
 
   await expect(heading(page)).toHaveText('2. prosince')
   expect(path(page)).toBe('/den/12-02')
-  await expect(page.getByText('Tento den · dnes je 11. prosince')).toBeVisible()
+  await expect(page.getByText('Dnes je 11. prosince')).toBeVisible()
 
   await page.getByRole('button', { name: 'Dnes, 11. prosince' }).click()
   await expect(heading(page)).toHaveText('11. prosince')
   expect(path(page)).toBe('/')
+})
+
+test('návrat do okna (focus) na den, který se stal dneškem, doplní pohyblivý svátek roku', async ({ page }) => {
+  await page.clock.install({ time: new Date('2027-03-28T10:00:00Z') })
+  await page.goto('/den/03-29')
+  await expect(heading(page)).toHaveText('29. března')
+  await expect(page.getByRole('article').first()).toBeVisible()
+  await expect(page.getByText('Velikonoční pondělí')).toHaveCount(0)
+
+  await page.clock.setSystemTime(new Date('2027-03-29T08:00:00Z'))
+  await page.evaluate(() => window.dispatchEvent(new Event('focus')))
+
+  await expect(page.getByText('Velikonoční pondělí').first()).toBeVisible()
+  await expect(page.getByText('Dnes · Tento den')).toBeVisible()
 })

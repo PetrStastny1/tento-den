@@ -659,7 +659,7 @@ obecného článku, ne události. Vyřazení tenhle příklad jen schovalo, př�
   brzdí a v den přechodu na letní čas by výpočet do půlnoci vyšel o hodinu jinak.
 - **Adresa `/den/MM-DD` se nepřesměrovává.** Je to i sdílený nebo uložený odkaz a obnovenou kartu
   od otevřeného odkazu spolehlivě nerozlišíme. Místo toho jiný než dnešní den ukazuje
-  „Tento den · dnes je 8. prosince“ a tlačítko „Dnes, 8. prosince“.
+  „Dnes je 8. prosince“ a tlačítko „Dnes, 8. prosince“.
 - **Playwright** (nová vývojová závislost) kvůli e2e testům se simulovaným časem (`page.clock`):
   půlnoc, návrat do karty a obnovení z bfcache jde ověřit jen ve skutečném prohlížeči.
   Testy běží nad statickými daty, bez backendu. Spouští je nový workflow `CI` na pull requestech.
