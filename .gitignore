@@ -9,6 +9,8 @@
 
 # --- build outputs ---
 /frontend/dist/
+/frontend/test-results/
+/frontend/playwright-report/
 
 # --- runtime output (backend/log/ and backend/temp/ keep their own .gitignore) ---
 /backend/tests/**/output/
@@ -18,3 +20,6 @@
 .DS_Store
 .idea/
 .vscode/
+
+.handoff/
+.worktrees/

@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest'
-import { formatDayTitle, fromDateInputValue, isMonthDay, shiftDay, todayInPrague } from './dates.js'
+import { formatDayTitle, fromDateInputValue, isMonthDay, msUntilMidnightInPrague, shiftDay, todayInPrague } from './dates.js'
 
 describe('dates', () => {
   it('validuje MM-DD včetně 29. února', () => {
@@ -27,5 +27,11 @@ describe('dates', () => {
     expect(formatDayTitle('02-29')).toBe('29. února')
     expect(fromDateInputValue('2024-02-29')).toBe('02-29')
     expect(fromDateInputValue('')).toBeNull()
+  })
+
+  it('počítá čas do pražské půlnoci v zimním i letním čase', () => {
+    expect(msUntilMidnightInPrague(new Date('2026-12-08T22:59:50.000Z'))).toBe(10_000) // 23:59:50 CET
+    expect(msUntilMidnightInPrague(new Date('2026-07-01T21:30:00.000Z'))).toBe(30 * 60 * 1000) // 23:30 CEST
+    expect(msUntilMidnightInPrague(new Date('2026-12-08T23:00:00.000Z'))).toBe(24 * 60 * 60 * 1000) // 00:00
   })
 })
